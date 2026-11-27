@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+  (function () {
+    const savedTheme = localStorage.getItem("autoservice-theme");
+    const systemDark = window.matchMedia(
+      "(prefers-color-scheme: dark)"
+    ).matches;
+
+    const theme =
+      savedTheme && savedTheme !== "system"
+        ? savedTheme
+        : systemDark
+          ? "dark"
+          : "light";
+
+    document.documentElement.dataset.theme = theme;
+
+    const savedAccent = localStorage.getItem("autoservice-accent");
+
+    if (savedAccent) {
+      document.documentElement.style.setProperty("--accent", savedAccent);
+
+      const rgb = savedAccent.match(/[0-9a-f]{2}/gi);
+
+      if (rgb && rgb.length === 3) {
+        document.documentElement.style.setProperty(
+          "--accent-rgb",
+          rgb.map(value => parseInt(value, 16)).join(", ")
+        );
+      }
+    }
+  })();
+</script>
+
+    <title>Система управления автосервисом</title>
+
+    <link rel="stylesheet" href="css/reset.css">
+    <link rel="stylesheet" href="css/style.css">
+
+    <link rel="preconnect" href="https://googleapis.com">
+    <link href="https://googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script type="module" src="js/app.js"></script>
+</head>
+
+<body>
+    <a class="skip-link" href="#main-content">
+  Перейти к основному контенту
+</a>
+
+    <header class="header">
+        <div class="dropdown">
+  <button
+    type="button"
+    id="dropdown-toggle"
+    aria-expanded="false"
+    aria-controls="dropdown-menu">
+    Действия ▼
+  </button>
+
+  <div id="dropdown-menu" class="dropdown-menu" hidden>
+    <button type="button" id="add-order-button">
+      Добавить заказ
+    </button>
+    <button type="button" id="show-help-button">
+      Помощь
+    </button>
+  </div>
+</div>
+        <button type="button" id="menu-toggle" aria-label="Открыть меню">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <div>
+            <h1>Автосервис</h1>
+            <p>Система управления автосервисом</p>
+        </div>
+        <!-- Настройки темы и акцентного цвета -->
+<div class="theme-controls">
+
+    <label for="theme-select">Тема сайта:</label>
+
+    <select id="theme-select">
+        <option value="system">Системная</option>
+        <option value="light">Светлая</option>
+        <option value="dark">Тёмная</option>
+        <option value="contrast">Высокая контрастность</option>
+    </select>
+
+    <label for="accent-color">Акцентный цвет:</label>
+
+    <input
+        type="color"
+        id="accent-color"
+        value="#a610c4"
+        aria-label="Выбрать акцентный цвет"
+    >
+
+</div>
+    </header>
+
+    <div class="menu-overlay" id="menu-overlay"></div>
+
+    <section class="layout">
+
+        <nav class="sidebar">
+            <h2>Меню</h2>
+
+            <a href="#orders">Заказ-наряды</a>
+            <a href="#clients">Клиенты</a>
+            <a href="#vehicles">Автомобили</a>
+            <a href="#masters">Мастера</a>
+        </nav>
+
+     <main class="content" id="main-content" tabindex="-1">
+
+            <section id="orders">
+                <h2>Заказ-наряды</h2>
+
+                <div class="orders-container">
+                    <div class="orders-filters">
+                        <label for="order-search">Поиск заказов:</label>
+                        <input
+                            type="text"
+                            id="order-search"
+                            placeholder="Введите номер заказа...">
+
+                        <label for="status-filter">Фильтр по статусу:</label>
+                        <select id="status-filter">
+                            <option value="">Все статусы</option>
+                        </select>
+
+                        <button type="button" id="reset-filters">Сбросить фильтры</button>
+                    </div>
+
+                    <div class="table-scroll">
+                        <table>
+                            <caption>Список заказ-нарядов автосервиса</caption>
+
+                            <thead>
+                                <tr>
+                                    <th scope="col">
+                                        <button type="button" class="sort-button" data-sort="title">Номер ↕</button>
+                                    </th>
+                                    <th scope="col">
+                                        <button type="button" class="sort-button" data-sort="client">Клиент ↕</button>
+                                    </th>
+                                    <th scope="col">
+                                        <button type="button" class="sort-button" data-sort="vehicle">Автомобиль ↕</button>
+                                    </th>
+                                    <th scope="col">
+                                        <button type="button" class="sort-button" data-sort="master">Мастер ↕</button>
+                                    </th>
+                                    <th scope="col">
+                                        <button type="button" class="sort-button" data-sort="status">Статус ↕</button>
+                                    </th>
+                                    <th scope="col">
+                                        <button type="button" class="sort-button" data-sort="price">Стоимость ↕</button>
+                                    </th>
+                                    <th scope="col">
+                                        <button type="button" class="sort-button" data-sort="date">Дата ↕</button>
+                                    </th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="orders-list"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section id="clients">
+                <h2>Клиенты</h2>
+                <section id="clients-list"></section>
+            </section>
+
+            <section id="vehicles">
+                <h2>Автомобили</h2>
+                <section id="vehicles-list"></section>
+            </section>
+
+            <section id="masters">
+                <h2>Мастера</h2>
+                <section id="masters-list"></section>
+            </section>
+
+            <aside>
+                <h2>Информация</h2>
+                <p>Добро пожаловать в систему управления автосервисом!</p>
+            </aside>
+
+        </main>
+
+    </section>
+
+    <footer>
+        <p>Автосервис © 2026</p>
+        <address>Система управления автосервисом</address>
+    </footer>
+
+    <div id="order-modal" class="modal">
+        <div class="modal-content">
+            <button type="button" id="modal-close" class="modal-close">×</button>
+            <h2 id="modal-title">Информация о заказе</h2>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+    <div
+  id="toast-container"
+  class="toast-container"
+  aria-live="polite"
+  aria-atomic="true">
+</div>
+<div
+  id="form-modal"
+  class="modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="form-modal-title"
+  aria-hidden="true">
+
+  <div class="modal-content">
+    <button
+      type="button"
+      id="form-modal-close"
+      class="modal-close"
+      aria-label="Закрыть окно">×</button>
+
+    <h2 id="form-modal-title">Добавить заказ</h2>
+
+    <form id="order-form" novalidate>
+      <label for="form-title">Номер заказа</label>
+      <input id="form-title" name="title" required minlength="3">
+      <small class="field-error" id="title-error"></small>
+
+      <label for="form-client">Клиент</label>
+      <select id="form-client" name="clientId" required></select>
+      <small class="field-error" id="client-error"></small>
+
+      <label for="form-vehicle">Автомобиль</label>
+      <select id="form-vehicle" name="vehicleId" required></select>
+      <small class="field-error" id="vehicle-error"></small>
+
+      <label for="form-master">Мастер</label>
+      <select id="form-master" name="masterId" required></select>
+      <small class="field-error" id="master-error"></small>
+
+      <label for="form-status">Статус</label>
+      <select id="form-status" name="status" required>
+        <option value="new">Новый</option>
+        <option value="in_progress">В работе</option>
+        <option value="completed">Завершён</option>
+      </select>
+
+      <label for="form-price">Стоимость</label>
+      <input id="form-price" name="price" type="number" min="1" required>
+      <small class="field-error" id="price-error"></small>
+
+      <label for="form-date">Дата</label>
+      <input id="form-date" name="date" type="date" required>
+      <small class="field-error" id="date-error"></small>
+
+      <button type="submit">Сохранить заказ</button>
+    </form>
+  </div>
+</div>
+
+</body>
+
+</html>
